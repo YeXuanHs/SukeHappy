@@ -16,7 +16,7 @@
 
 除了扩展，`files/` 里还带一份**后台前端补丁**：把模板后台的账号体系换成本地库（登录不走厂商接口），
 并补上「重置密码」「首装创建管理员」等界面；以及前台三处 JS（授权闸门去掉）。
-这些是文件覆盖，不随扩展生效，装法见《安装 · 第二步》。
+这些是文件覆盖，不随扩展生效，装法见《安装 · 第三步》。
 
 站点根**自动探测**：RINIT 时从 `SG(request_info).path_translated` 反推
 （`/site/public/index.php → /site`，再用 `data/runtime` 是否存在校验），
@@ -105,7 +105,8 @@ env[SUKE_SITE_ROOT] = /www/wwwroot/你的站点
 
 ## 安装
 
-安装分两步：**装扩展** + **覆盖 `files/` 里的文件**。只装扩展，后台和前台的那部分改动不会生效。
+安装分三步：**装扩展** → **用 `installapi` 装速科本体** → **覆盖 `files/` 里的文件**。
+只装扩展，后台和前台的那部分改动不会生效；没有本体，后两步都无从谈起。
 
 ### 第一步：扩展（.so）
 
@@ -124,7 +125,28 @@ extension=/path/to/sukehappy-7.4-nts-linux-x86_64.so
 php -m | grep sukehappy
 ```
 
-### 第二步：覆盖 `files/` 里的文件
+### 第二步：安装速科本体（installapi）
+
+把仓库根目录下的 `installapi/` 整个放到站点的 `public/` 下（和 `index.php` 同级）：
+
+```bash
+cp -r /path/to/SukeHappy/installapi /www/wwwroot/你的站点/public/
+chown -R www:www /www/wwwroot/你的站点/public/installapi
+```
+
+然后浏览器访问 `http://你的域名/installapi/`，按页面提示走完安装：填后台目录名（如 `mbadmin`）→ 拉取安装包 → 解压导入。
+
+安装器会自己完成这些事，不需要手工干预：
+
+- 解压到站点根，把 `admin_path` 重命名为你填的目录名，写进 `shd_tpl_config.adminpath`
+- 导入 `app/template/downloads/*.sql`，删掉这些临时 sql
+- 写 `public/install.lock`，并**自删整个 `installapi/` 目录**
+
+装完确认后台能打开（`http://你的域名/<后台目录>/`），再回到第三步替换文件。
+
+> `installapi/` 只用于首次安装，装完必须不存在。若安装器没自删成功，手动 `rm -rf public/installapi`。
+
+### 第三步：覆盖 `files/` 里的文件
 
 `files/` 是**前端补丁**，必须按目录对应关系覆盖到站点里，否则后台登录/菜单/重置密码、前台授权闸门的改动都不会出现。
 
@@ -139,11 +161,10 @@ php -m | grep sukehappy
 cd /www/wwwroot/你的站点
 
 # 1) 先备份后台目录
-ADMIN=$(sed -n 's/^Admin path: *//p' public/install.lock)
-cp -rp "public/$ADMIN" "/root/backup-$ADMIN-$(date +%F)"
+cp -rp public/<后台目录> "/root/backup-<后台目录>-$(date +%F)"
 
 # 2) 覆盖后台补丁（注意源路径末尾的 /. ）
-cp -rf /path/to/SukeHappy/files/public/admin_path/. "public/$ADMIN/"
+cp -rf /path/to/SukeHappy/files/public/admin_path/. public/<后台目录>/
 
 # 3) 覆盖前台三处
 cp -rf /path/to/SukeHappy/files/public/themes/. public/themes/
