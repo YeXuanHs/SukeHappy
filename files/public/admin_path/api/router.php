@@ -164,49 +164,40 @@ if (!$body) $body = $_POST;
 /* ---------- 路由 ---------- */
 $lower = strtolower($path);
 
+/* ---------- 「安全保护二次验证」已整体移除 ----------
+ * 前端组件、接口定义、safecode 分支都已删除。但模板后台 /v33 的下列方法
+ * 在加密代码里硬性检查 Cache('8durqflflleuth76')，为空就返回
+ * {"code":201,"message":"还未验证安全码,请验证安全码"}：
+ *   getHtmlFileTree / getHtmlContent / updateHtmlContent /
+ *   addHtmlFile / deleteHtmlFile / renameHtmlFile
+ * 加密文件改不了，这里把该缓存文件永久写出来（expire=0 表示不过期），
+ * 让后端始终处于「已验证」状态，页面打开即有内容。
+ *
+ * 文件名规则 = ThinkPHP File 驱动：
+ *   目录   = md5(key) 前 2 位
+ *   文件名 = md5(key) 去掉前 2 位（30 字符，不要再带前两位）
+ */
+$secMd5  = md5('8durqflflleuth76');
+$secFile = $ROOT . '/data/runtime/cahce/' . substr($secMd5, 0, 2)
+         . '/' . substr($secMd5, 2) . '.php';
+$secOk = false;
+if (is_file($secFile)) {
+    $secTxt = (string) @file_get_contents($secFile);
+    /* 必须是「永不过期」标记；否则重写 */
+    $secOk = (strpos($secTxt, '//000000000000') !== false);
+}
+if (!$secOk) {
+    $secDir = dirname($secFile);
+    if (!is_dir($secDir)) {
+        @mkdir($secDir, 0755, true);
+    }
+    @file_put_contents($secFile, "<?php\n//000000000000\nexit();?>\n.think_serialize:b:1;");
+    @chmod($secFile, 0644);
+}
+
 /* 1) 状态查询：给前端判断显示「创建管理员」还是「登录」 */
 if (strpos($lower, 'status') !== false) {
     jout(200, ['hasAccount' => $hasAccount]);
-}
-
-/* 1.5) 二次验证：HTML 编辑 / 全局文件 的「安全保护」——改成校验管理员密码
- *   原后端 /basics/htmlsafecode 任何非空值都返回“验证成功”，等于没有校验。
- *   GET ?code=xxx  不带 code 只查状态；带 code 校验 mb_admin_pass，成功发 1 小时 cookie */
-if (strpos($lower, 'safecode') !== false) {
-    $me = check_token($authcode);
-    if ($me === null) {
-        jout(401, null, '未登录');
-    }
-
-    $SEC_COOKIE = 'mdy_sec_ok';
-    $sub = (string) ($body['code'] ?? $body['password'] ?? ($_GET['code'] ?? ''));
-
-    /* 已验过（1 小时内）？ */
-    $verified = false;
-    $raw = $_COOKIE[$SEC_COOKIE] ?? '';
-    if ($raw !== '' && substr_count($raw, '.') === 1) {
-        list($ts, $sig) = explode('.', $raw, 2);
-        $ts = (int) $ts;
-        $want = hash_hmac('sha256', $ts . '|' . $me, $authcode);
-        if ($ts > 0 && (time() - $ts) < 3600 && hash_equals($want, $sig)) {
-            $verified = true;
-        }
-    }
-
-    /* 只查状态：返回 msg，前端看到非空 msg 就弹遮罩 */
-    if ($sub === '') {
-        jout(200, ['msg' => $verified ? '' : '请输入密码进行验证'], 'success');
-    }
-
-    $hash = cfg_get($pdo, $pf, 'mb_admin_pass');
-    if (!$hash || !password_verify($sub, $hash)) {
-        jout(400, null, '密码不正确');
-    }
-
-    $ts = time();
-    $sig = hash_hmac('sha256', $ts . '|' . $me, $authcode);
-    setcookie($SEC_COOKIE, $ts . '.' . $sig, $ts + 3600, '/', '', false, true);
-    jout(200, '密码验证成功，过期时间为1小时', 'success');
 }
 
 /* 1.6) 授权查询：透传速科官方检测接口
