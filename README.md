@@ -1,6 +1,6 @@
-# SukeHappy · 速科模板开心版扩展及后门补丁
+# SukeHappy · 速科云模板开心版扩展及后门补丁
 
-在运行时**拦截速科模板里已知的后门入口**，并**解锁授权限制**
+在运行时**拦截速科云模板里已知的后门入口**，并**解锁授权限制**
 
 ## 它做了什么
 
@@ -28,7 +28,7 @@ env[SUKE_SITE_ROOT] = /www/wwwroot/你的站点
 
 ## 授权绕过原理（How it works）
 
-速科模板在 `app/template/common.php` 里用 `getAuthorizationCurl()` 取 `ki`、用 `templateAuthorization()`
+速科云模板在 `app/template/common.php` 里用 `getAuthorizationCurl()` 取 `ki`、用 `templateAuthorization()`
 校验模板授权。本扩展**不改任何加密文件**，只在运行时做两件事：
 
 1. **写授权标记**：`TemplateBaseController::__construct()` 每个请求都读 `Cache("8ue6hpsuffpheaaj")`，
