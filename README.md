@@ -75,7 +75,7 @@ env[SUKE_SITE_ROOT] = /www/wwwroot/你的站点
 2. **请求头是能用这个 `ki` 验过的 JWT** —— 前端 axios 拦截器会带两个头：
    `X-Api-Token`（登录 token）、`X-User-Token`（`userInfo.user_token`），**网关解的是后者**。
 
-登录侧配套改动在 `files/public/admin_path/api/`：
+登录侧配套改动在 `files/public/suke/api/`：
 
 | 文件 | 作用 |
 |---|---|
@@ -85,7 +85,7 @@ env[SUKE_SITE_ROOT] = /www/wwwroot/你的站点
 
 ## 后台补丁文件命名（重要）
 
-`files/public/admin_path/js/` 里**只放被 `app.js` 引用的那一份**，命名沿用速科原包的
+`files/public/suke/js/` 里**只放被 `app.js` 引用的那一份**，命名沿用速科原包的
 `<chunk名>.<8位hash>.js`，不要用 `k2/k3/kk` 这种临时名，也不要留历史版本：
 
 | chunk | 文件 | app.js 里的 id |
@@ -151,7 +151,7 @@ chown -R www:www /www/wwwroot/你的站点/public/installapi
 
 | 仓库里的路径 | 覆盖到站点 |
 |---|---|
-| `files/public/admin_path/` | `public/<后台目录>/` |
+| `files/public/suke/` | `public/<后台目录>/` |
 | `files/public/themes/web/www/static/script/common.js` | 同路径 |
 | `files/public/themes/clientarea/userCenter/static/script/common.js` | 同路径 |
 | `files/public/themes/cart/server/static/script/cart.js` | 同路径 |
@@ -163,7 +163,7 @@ cd /www/wwwroot/你的站点
 cp -rp public/<后台目录> "/root/backup-<后台目录>-$(date +%F)"
 
 # 2) 覆盖后台补丁（注意源路径末尾的 /. ）
-cp -rf /path/to/SukeHappy/files/public/admin_path/. public/<后台目录>/
+cp -rf /path/to/SukeHappy/files/public/suke/. public/<后台目录>/
 
 # 3) 覆盖前台三处
 cp -rf /path/to/SukeHappy/files/public/themes/. public/themes/
