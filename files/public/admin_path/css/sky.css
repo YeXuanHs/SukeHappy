@@ -43,9 +43,9 @@
     margin-left: 1px;
     margin-right: 6px;
 }
-#skyPwdForm .mdy-fi { margin-bottom: 14px; }
-#skyPwdForm .mdy-fi:first-child { margin-top: 2px; }
-#skyPwdForm .mdy-fi > label {
+#skyPwdForm .sky-fi { margin-bottom: 14px; }
+#skyPwdForm .sky-fi:first-child { margin-top: 2px; }
+#skyPwdForm .sky-fi > label {
     display: block;
     margin-bottom: 8px;
     font-size: 14px;

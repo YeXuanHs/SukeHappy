@@ -23,7 +23,7 @@ require __DIR__ . '/net.php';
 $ROOT = dirname(__DIR__, 3);                 // public/mbadmin/api -> 站点根
 $cfg  = require $ROOT . '/app/config/database.php';
 $pf   = $cfg['prefix'] ?? 'shd_';
-$authcode = $cfg['authcode'] ?? 'mdy';
+$authcode = $cfg['authcode'] ?? 'sky';
 
 $orig = $_GET['__p'] ?? '';
 $path = parse_url($orig, PHP_URL_PATH) ?: '';
@@ -77,7 +77,7 @@ function make_token($user, $authcode = '')
 
 function check_token($authcode = '')
 {
-    $raw = $_COOKIE['mdy_mb_token'] ?? '';
+    $raw = $_COOKIE['sky_mb_token'] ?? '';
     if (!$raw) return null;
     $claims = suke_jwt_verify($raw);
     if (!$claims) return null;
@@ -482,7 +482,7 @@ if (strpos($lower, 'ai/chat') !== false) {
 
 /* 5) 登出 */
 if (strpos($lower, 'logout') !== false) {
-    setcookie('mdy_mb_token', '', time() - 3600, '/');
+    setcookie('sky_mb_token', '', time() - 3600, '/');
     jout(200, null, '已退出');
 }
 
