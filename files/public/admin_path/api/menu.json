@@ -601,12 +601,57 @@
     {
       "path": "/plugins",
       "name": "plugins",
-      "redirect": "/plugins/themeUninstall",
+      "redirect": "/plugins/globalFile",
       "meta": {
         "title": "实用插件",
         "icon": "ElIconBox"
       },
       "children": [
+        {
+          "path": "/plugins/globalFile",
+          "name": "plugins_globalfile",
+          "component": "plugins/globalFile/index",
+          "meta": {
+            "title": "全局文件",
+            "icon": "ElIconFolder"
+          }
+        },
+        {
+          "path": "/plugins/omission",
+          "name": "plugins_omission",
+          "component": "plugins/omission/index",
+          "meta": {
+            "title": "漏删查询",
+            "icon": "ElIconAim"
+          }
+        },
+        {
+          "path": "/plugins/wechat",
+          "name": "plugins_wechat",
+          "component": "plugins/WeChat/index",
+          "meta": {
+            "title": "微信登录",
+            "icon": "ElIconChatDotRound"
+          }
+        },
+        {
+          "path": "/plugins/antibrush",
+          "name": "plugins_antibrush",
+          "component": "plugins/Antibrush/index",
+          "meta": {
+            "title": "极验防刷",
+            "icon": "ElIconLock"
+          }
+        },
+        {
+          "path": "/plugins/masshair",
+          "name": "plugins_masshair",
+          "component": "plugins/massHair/index",
+          "meta": {
+            "title": "群发营销",
+            "icon": "ElIconPromotion"
+          }
+        },
         {
           "path": "/plugins/themeUninstall",
           "name": "plugins_themeuninstall",
